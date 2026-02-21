@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dérivation — Première</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,700;0,900;1,300&family=JetBrains+Mono:wght@400;700&family=Crimson+Pro:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+:root {
+  --w:   #ffffff;
+  --off: #f7f7f5;
+  --ink: #111111;
+  --mid: #666666;
+  --lite:#cccccc;
+  --acc: #b8e000;   /* citron électrique */
+  --acc2:#005fcc;   /* bleu profond */
+  --red: #e02020;
+  --mono:'JetBrains Mono', monospace;
+  --cond:'Barlow Condensed', sans-serif;
+  --body:'Crimson Pro', serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--w);color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.65;overflow-x:hidden}
+
+/* ── HERO ─────────────────────────────────── */
+.hero{
+  border-bottom:3px solid var(--ink);
+  padding:0;
+  display:grid;
+  grid-template-columns:1fr 3px 1fr;
+  min-height:340px;
+  position:relative;
+}
+.hero-left{
+  background:var(--ink);
+  padding:52px 44px 48px;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.hero-divider{background:var(--acc);width:3px;}
+.hero-right{
+  padding:52px 44px 48px;
+  display:flex;flex-direction:column;justify-content:center;
+  background:var(--acc);
+  position:relative;overflow:hidden;
+}
+.hero-right::before{
+  content:"f'";font-family:var(--cond);font-weight:900;font-style:italic;
+  font-size:28rem;line-height:.8;color:rgba(0,0,0,.06);
+  position:absolute;right:-40px;top:-30px;pointer-events:none;letter-spacing:-.05em;
+}
+.hero-tag{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--acc);margin-bottom:14px;
+}
+.hero h1{
+  font-family:var(--cond);font-weight:900;font-style:italic;
+  font-size:clamp(2.8rem,7vw,5.5rem);line-height:.95;
+  color:var(--w);text-transform:uppercase;letter-spacing:-.02em;
+  margin-bottom:20px;
+}
+.hero-sub{font-size:.95rem;color:rgba(255,255,255,.6);max-width:380px;font-style:italic;}
+.hero-right-content{position:relative;z-index:1;}
+.hero-right-tag{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.18em;
+  text-transform:uppercase;color:rgba(0,0,0,.5);margin-bottom:14px;
+}
+.nav-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.nav-pills a{
+  font-family:var(--mono);font-size:.63rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink);
+  border:1.5px solid rgba(0,0,0,.3);
+  padding:6px 14px;text-decoration:none;border-radius:0;
+  transition:all .15s;background:transparent;
+}
+.nav-pills a:hover{background:var(--ink);color:var(--acc);border-color:var(--ink);}
+@media(max-width:680px){
+  .hero{grid-template-columns:1fr;grid-template-rows:auto 3px auto;}
+  .hero-divider{width:100%;height:3px;}
+  .hero-left,.hero-right{padding:36px 24px;}
+}
+
+/* ── SECTIONS ──────────────────────────────── */
+.section{
+  max-width:980px;margin:0 auto;
+  padding:64px 40px;
+  border-bottom:1px solid var(--lite);
+}
+.section:last-of-type{border-bottom:none;}
+
+.sec-label{
+  font-family:var(--mono);font-size:.63rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--mid);margin-bottom:10px;
+  display:flex;align-items:center;gap:12px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--lite);}
+
+h2{
+  font-family:var(--cond);font-weight:900;font-style:italic;
+  font-size:clamp(1.8rem,4vw,3rem);line-height:1;
+  text-transform:uppercase;letter-spacing:-.01em;margin-bottom:28px;
+}
+h3{
+  font-family:var(--cond);font-weight:700;font-size:1rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--mid);margin:34px 0 12px;
+  border-bottom:1px solid var(--lite);padding-bottom:6px;
+}
+p{font-family:var(--body);font-size:.98rem;margin-bottom:14px;line-height:1.8;}
+
+/* ── CARDS ──────────────────────────────────── */
+.card{
+  border:1.5px solid var(--ink);padding:20px 26px;
+  margin:18px 0;border-radius:0;
+  position:relative;
+}
+.card::before{
+  content:attr(data-label);
+  position:absolute;top:-1px;left:20px;
+  background:var(--ink);color:var(--acc);
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.15em;
+  text-transform:uppercase;padding:3px 10px;
+}
+.card.acc{border-color:var(--acc);background:rgba(184,224,0,.06);}
+.card.acc::before{background:var(--acc);color:var(--ink);}
+.card.blue{border-color:var(--acc2);}
+.card.blue::before{background:var(--acc2);}
+.card.red{border-color:var(--red);}
+.card.red::before{background:var(--red);}
+
+/* ── FORMULA ─────────────────────────────────── */
+.formula{
+  background:var(--off);border-left:4px solid var(--ink);
+  padding:14px 20px;margin:12px 0;
+  font-family:var(--mono);overflow-x:auto;
+  font-size:.88rem;
+}
+.formula.acc{border-left-color:var(--acc);}
+.formula.blue{border-left-color:var(--acc2);}
+.formula.red{border-left-color:var(--red);}
+
+/* ── RESULT ──────────────────────────────────── */
+.res{
+  background:var(--off);border-left:3px solid var(--acc);
+  padding:9px 16px;margin:7px 0;
+  font-family:var(--mono);font-size:.82rem;line-height:1.5;
+}
+.res.blue{border-left-color:var(--acc2);}
+.res.red{border-left-color:var(--red);}
+.res.black{border-left-color:var(--ink);}
+
+/* ── CANVAS ──────────────────────────────────── */
+.cvs-wrap{
+  border:1.5px solid var(--ink);padding:0;margin:20px 0;
+  overflow:auto;background:white;
+}
+canvas{display:block;max-width:100%;}
+
+/* ── CONTROLS ────────────────────────────────── */
+.ctrls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0;}
+.cg{display:flex;align-items:center;gap:8px;}
+label{font-family:var(--mono);font-size:.72rem;color:var(--mid);}
+input[type=range]{
+  -webkit-appearance:none;height:2px;
+  background:var(--lite);width:110px;outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:12px;height:12px;
+  border-radius:0;background:var(--ink);cursor:pointer;
+}
+.val{font-family:var(--mono);font-size:.8rem;color:var(--ink);min-width:40px;font-weight:700;}
+
+.btn{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;
+  text-transform:uppercase;padding:8px 18px;
+  border:1.5px solid var(--ink);background:var(--w);
+  color:var(--ink);cursor:pointer;transition:all .15s;border-radius:0;
+}
+.btn:hover,.btn.on{background:var(--ink);color:var(--acc);}
+
+/* ── DERIVATIVES TABLE ───────────────────────── */
+.dtable{width:100%;border-collapse:collapse;margin:16px 0;}
+.dtable th{
+  background:var(--ink);color:var(--acc);
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;
+  padding:10px 14px;text-align:left;font-weight:700;border:1px solid var(--ink);
+}
+.dtable td{
+  border:1px solid var(--lite);padding:10px 14px;
+  font-family:var(--body);font-size:.95rem;
+}
+.dtable tr:nth-child(even) td{background:var(--off);}
+.dtable tr:hover td{background:rgba(184,224,0,.12);}
+
+/* ── QCM ─────────────────────────────────────── */
+.qcm{border:1.5px solid var(--ink);overflow:hidden;}
+.qcm-head{
+  background:var(--ink);padding:16px 24px;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
+.timer{
+  font-family:var(--mono);font-size:1.4rem;
+  color:var(--acc);min-width:68px;font-weight:700;
+}
+.timer.hidden{visibility:hidden;}
+.score-tag{
+  font-family:var(--mono);font-size:.7rem;color:rgba(255,255,255,.5);
+  margin-left:auto;border:1px solid rgba(255,255,255,.15);padding:5px 12px;
+}
+.tgl-row{display:flex;align-items:center;gap:8px;}
+.tgl{position:relative;width:36px;height:18px;}
+.tgl input{opacity:0;width:0;height:0;}
+.tgl-s{
+  position:absolute;inset:0;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.2);cursor:pointer;transition:.2s;
+}
+.tgl-s::before{
+  content:'';position:absolute;width:12px;height:12px;
+  left:2px;top:2px;background:var(--mid);transition:.2s;
+}
+.tgl input:checked + .tgl-s{background:rgba(184,224,0,.2);border-color:var(--acc);}
+.tgl input:checked + .tgl-s::before{transform:translateX(18px);background:var(--acc);}
+.tgl-label{font-family:var(--mono);font-size:.65rem;color:rgba(255,255,255,.4);}
+
+.qcm-body{padding:26px;}
+.q-num{font-family:var(--mono);font-size:.6rem;color:var(--mid);letter-spacing:.15em;margin-bottom:8px;}
+.q-text{font-family:var(--body);font-size:1rem;margin-bottom:18px;line-height:1.75;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+@media(max-width:500px){.opts{grid-template-columns:1fr;}}
+.opt{
+  background:var(--off);border:1px solid var(--lite);
+  padding:12px 16px;cursor:pointer;
+  font-family:var(--body);font-size:.92rem;color:var(--ink);
+  text-align:left;transition:all .15s;border-radius:0;
+}
+.opt:hover:not(.locked){border-color:var(--ink);background:rgba(184,224,0,.15);}
+.opt.correct{border-color:var(--acc);background:rgba(184,224,0,.2);}
+.opt.wrong{border-color:var(--red);background:rgba(224,32,32,.08);}
+.feedback{
+  margin-top:14px;font-family:var(--body);font-style:italic;
+  font-size:.9rem;color:var(--mid);min-height:20px;line-height:1.6;
+}
+.qcm-foot{padding:0 26px 26px;display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ── LINKS ───────────────────────────────────── */
+.link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:22px 0;}
+.link-card{
+  border:1.5px solid var(--ink);padding:18px 20px;text-decoration:none;color:var(--ink);
+  display:flex;flex-direction:column;gap:5px;transition:all .15s;background:var(--w);
+}
+.link-card:hover{background:var(--ink);color:var(--acc);}
+.link-card:hover .lc-sub{color:rgba(184,224,0,.7);}
+.lc-icon{font-size:1.3rem;}
+.lc-title{font-family:var(--cond);font-weight:700;font-size:.95rem;text-transform:uppercase;letter-spacing:.04em;}
+.lc-sub{font-family:var(--mono);font-size:.65rem;color:var(--mid);}
+.qr-row{display:flex;flex-wrap:wrap;gap:20px;margin:18px 0;}
+.qr-item img{width:96px;height:96px;border:1.5px solid var(--lite);display:block;}
+.qr-item .qr-lbl{font-family:var(--mono);font-size:.63rem;color:var(--mid);text-align:center;margin-top:5px;max-width:96px;}
+
+/* ── ALGO BOX ─────────────────────────────────── */
+.algo{
+  background:var(--ink);color:var(--acc);
+  font-family:var(--mono);font-size:.82rem;
+  padding:20px 24px;margin:16px 0;
+  line-height:1.8;white-space:pre-wrap;
+  border-left:4px solid var(--acc);
+}
+
+/* ── FADE IN ──────────────────────────────────── */
+.fi{opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s;}
+.fi.vis{opacity:1;transform:none;}
+@media(max-width:600px){.section{padding:44px 20px;}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HERO ══════════════ -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Première · Mathématiques · Analyse</div>
+    <h1>Déri&shy;vation</h1>
+    <p class="hero-sub">Taux de variation, tangentes, fonctions dérivées et opérations — de l'approche locale à la vue globale.</p>
+  </div>
+  <div class="hero-divider"></div>
+  <div class="hero-right">
+    <div class="hero-right-content">
+      <div class="hero-right-tag">Navigation</div>
+      <nav class="nav-pills">
+        <a href="#taux">01 Taux de variation</a>
+        <a href="#nombre-derive">02 Nombre dérivé</a>
+        <a href="#tangente">03 Tangente</a>
+        <a href="#fonctions">04 Fonctions dérivées</a>
+        <a href="#operations">05 Opérations</a>
+        <a href="#valabs">06 Valeur absolue</a>
+        <a href="#demos">07 Démonstrations</a>
+        <a href="#algo">08 Algorithme</a>
+        <a href="#qcm">09 QCM</a>
+        <a href="#contact">10 Contact</a>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 01 — TAUX DE VARIATION ══════════════ -->
+<div class="section fi" id="taux">
+  <span class="sec-label">01 — Point de vue local</span>
+  <h2>Taux de variation &amp; sécantes</h2>
+
+  <p>Soit \(f\) une fonction définie sur un intervalle \(I\), et \(a \in I\). Le <strong>taux de variation</strong> de \(f\) entre \(a\) et \(a+h\) (avec \(h \neq 0\)) est :</p>
+  <div class="formula acc">\[\tau(h) = \frac{f(a+h) - f(a)}{h}\]</div>
+  <p>C'est la pente de la <strong>droite sécante</strong> passant par les points \(\big(a,\,f(a)\big)\) et \(\big(a+h,\,f(a+h)\big)\).</p>
+
+  <div class="card" data-label="Interprétation">
+    <p style="margin:0">En physique, si \(f(t)\) est la position, alors \(\tau(h)\) est la <strong>vitesse moyenne</strong> entre \(t=a\) et \(t=a+h\). En économie, c'est un <strong>taux de variation relatif</strong>.</p>
+  </div>
+
+  <h3>Outil — Sécantes et taux de variation</h3>
+  <p>Déplace \(a\) et fais varier \(h\) pour observer comment la sécante approche la tangente quand \(h \to 0\).</p>
+
+  <div class="ctrls">
+    <div class="cg"><label>Fonction :</label>
+      <select id="fn-sel" onchange="drawSecante()" style="font-family:var(--mono);font-size:.78rem;padding:5px 10px;border:1.5px solid var(--ink);background:var(--w);cursor:pointer;">
+        <option value="x2">x²</option>
+        <option value="x3">x³</option>
+        <option value="inv">1/x</option>
+        <option value="sqrt">√x</option>
+        <option value="custom">2x²−3x+1</option>
+      </select>
+    </div>
+    <div class="cg"><label>a =</label><input type="range" id="pt-a" min="-3" max="3" value="1" step=".1"><span class="val" id="pt-a-v">1.0</span></div>
+    <div class="cg"><label>h =</label><input type="range" id="pt-h" min="-3" max="3" value="1.5" step=".05"><span class="val" id="pt-h-v">1.50</span></div>
+  </div>
+  <div class="cvs-wrap"><canvas id="c-sec" width="640" height="360"></canvas></div>
+  <div id="sec-res"></div>
+</div>
+
+<!-- ══════════════ 02 — NOMBRE DÉRIVÉ ══════════════ -->
+<div class="section fi" id="nombre-derive">
+  <span class="sec-label">02 — Limite du taux de variation</span>
+  <h2>Nombre dérivé en un point</h2>
+
+  <div class="card acc" data-label="Définition">
+    <p>Si le taux de variation \(\dfrac{f(a+h)-f(a)}{h}\) tend vers une limite finie quand \(h \to 0\), on dit que \(f\) est <strong>dérivable en \(a\)</strong>. Cette limite est le <strong>nombre dérivé</strong> de \(f\) en \(a\), noté \(f'(a)\) :</p>
+    <div class="formula acc">\[f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}\]</div>
+  </div>
+
+  <h3>Interprétations</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0">
+    <div class="card" data-label="Géométrique">
+      <p style="margin:0">\(f'(a)\) = pente de la tangente à la courbe de \(f\) au point d'abscisse \(a\).</p>
+    </div>
+    <div class="card blue" data-label="Physique">
+      <p style="margin:0">\(f'(t)\) = vitesse instantanée si \(f(t)\) est la position au temps \(t\).</p>
+    </div>
+    <div class="card" data-label="Économie">
+      <p style="margin:0">\(C'(q)\) = coût marginal — coût de production d'une unité supplémentaire.</p>
+    </div>
+  </div>
+
+  <h3>Convergence du taux de variation vers \(f'(a)\)</h3>
+  <div class="ctrls">
+    <div class="cg"><label>Fonction :</label>
+      <select id="fn-sel2" onchange="updateConvergence()" style="font-family:var(--mono);font-size:.78rem;padding:5px 10px;border:1.5px solid var(--ink);background:var(--w);cursor:pointer;">
+        <option value="x2">f(x) = x²</option>
+        <option value="x3">f(x) = x³</option>
+        <option value="inv">f(x) = 1/x</option>
+        <option value="custom">f(x) = 2x²−3x+1</option>
+      </select>
+    </div>
+    <div class="cg"><label>a =</label><input type="range" id="cv-a" min="-3" max="3" value="2" step=".5"><span class="val" id="cv-a-v">2.0</span></div>
+  </div>
+  <div id="conv-table"></div>
+</div>
+
+<!-- ══════════════ 03 — TANGENTE ══════════════ -->
+<div class="section fi" id="tangente">
+  <span class="sec-label">03 — Limite des sécantes</span>
+  <h2>Tangente en un point</h2>
+
+  <div class="card acc" data-label="Théorème — Équation de la tangente">
+    <p>La tangente à la courbe représentative de \(f\) au point d'abscisse \(a\) a pour équation :</p>
+    <div class="formula acc">\[y = f(a) + f'(a)(x - a)\]</div>
+    <p style="margin:0">C'est la droite de pente \(f'(a)\) passant par \(\big(a,\,f(a)\big)\).</p>
+  </div>
+
+  <h3>Démonstration</h3>
+  <div class="card" data-label="Preuve">
+    <p>La sécante par \(\big(a,f(a)\big)\) et \(\big(a+h,f(a+h)\big)\) a pour équation \(y = f(a) + \tau(h)(x-a)\).</p>
+    <p>Quand \(h \to 0\), \(\tau(h) \to f'(a)\), donc l'équation de la sécante tend vers :</p>
+    <div class="formula">\[y = f(a) + f'(a)(x-a) \qquad \blacksquare\]</div>
+  </div>
+
+  <h3>Outil — Tangente interactive</h3>
+  <div class="ctrls">
+    <div class="cg"><label>Fonction :</label>
+      <select id="fn-tan" onchange="drawTangente()" style="font-family:var(--mono);font-size:.78rem;padding:5px 10px;border:1.5px solid var(--ink);background:var(--w);cursor:pointer;">
+        <option value="x2">x²</option>
+        <option value="x3">x³</option>
+        <option value="inv">1/x</option>
+        <option value="sqrt">√x</option>
+        <option value="custom">2x²−3x+1</option>
+      </select>
+    </div>
+    <div class="cg"><label>a =</label><input type="range" id="tan-a" min="-3" max="4" value="1" step=".1"><span class="val" id="tan-a-v">1.0</span></div>
+    <div class="cg">
+      <button class="btn" id="show-sec-btn" onclick="toggleSec()">Afficher sécantes</button>
+    </div>
+  </div>
+  <div class="cvs-wrap"><canvas id="c-tan" width="640" height="380"></canvas></div>
+  <div id="tan-res"></div>
+</div>
+
+<!-- ══════════════ 04 — FONCTIONS DÉRIVÉES ══════════════ -->
+<div class="section fi" id="fonctions">
+  <span class="sec-label">04 — Point de vue global</span>
+  <h2>Fonctions dérivées de référence</h2>
+
+  <table class="dtable">
+    <thead><tr><th>Fonction \(f(x)\)</th><th>Dérivée \(f'(x)\)</th><th>Domaine de dérivabilité</th></tr></thead>
+    <tbody>
+      <tr><td>\(k\) (constante)</td><td>\(0\)</td><td>\(\mathbb{R}\)</td></tr>
+      <tr><td>\(x^n\), \(n \in \mathbb{Z}\)</td><td>\(nx^{n-1}\)</td><td>\(\mathbb{R}\) si \(n \geq 1\) ; \(\mathbb{R}^*\) si \(n \leq -1\)</td></tr>
+      <tr><td>\(x^2\)</td><td>\(2x\)</td><td>\(\mathbb{R}\)</td></tr>
+      <tr><td>\(x^3\)</td><td>\(3x^2\)</td><td>\(\mathbb{R}\)</td></tr>
+      <tr><td>\(\dfrac{1}{x}\)</td><td>\(-\dfrac{1}{x^2}\)</td><td>\(\mathbb{R}^* = ]-\infty;0[\,\cup\,]0;+\infty[\)</td></tr>
+      <tr><td>\(\sqrt{x}\)</td><td>\(\dfrac{1}{2\sqrt{x}}\)</td><td>\(]0;+\infty[\) (non dérivable en 0)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Démonstration — Dérivée de \(x^2\)</h3>
+  <div class="card" data-label="Preuve par définition">
+    <div class="formula">\[\frac{(a+h)^2 - a^2}{h} = \frac{a^2+2ah+h^2-a^2}{h} = \frac{2ah+h^2}{h} = 2a+h\]</div>
+    <p style="margin:0">Quand \(h \to 0\), \(2a+h \to 2a\). Donc \((x^2)' = 2x\). \(\blacksquare\)</p>
+  </div>
+
+  <h3>Démonstration — Dérivée de \(1/x\)</h3>
+  <div class="card blue" data-label="Preuve par définition">
+    <div class="formula blue">\[\frac{\frac{1}{a+h}-\frac{1}{a}}{h} = \frac{a-(a+h)}{h\cdot a(a+h)} = \frac{-h}{h\cdot a(a+h)} = \frac{-1}{a(a+h)}\]</div>
+    <p style="margin:0">Quand \(h \to 0\), \(\dfrac{-1}{a(a+h)} \to \dfrac{-1}{a^2}\). Donc \(\left(\dfrac{1}{x}\right)' = -\dfrac{1}{x^2}\). \(\blacksquare\)</p>
+  </div>
+
+  <h3>Visualisation — Courbe et sa dérivée</h3>
+  <div class="ctrls">
+    <div class="cg"><label>Fonction :</label>
+      <select id="fn-derv" onchange="drawDerivee()" style="font-family:var(--mono);font-size:.78rem;padding:5px 10px;border:1.5px solid var(--ink);background:var(--w);cursor:pointer;">
+        <option value="x2">x²</option>
+        <option value="x3">x³</option>
+        <option value="custom">2x²−3x+1</option>
+        <option value="cubic">x³−3x</option>
+      </select>
+    </div>
+  </div>
+  <div class="cvs-wrap"><canvas id="c-derv" width="640" height="360"></canvas></div>
+</div>
+
+<!-- ══════════════ 05 — OPÉRATIONS ══════════════ -->
+<div class="section fi" id="operations">
+  <span class="sec-label">05 — Calcul de dérivées</span>
+  <h2>Règles opératoires</h2>
+
+  <table class="dtable">
+    <thead><tr><th>Opération</th><th>Règle de dérivation</th></tr></thead>
+    <tbody>
+      <tr><td>\(u + v\)</td><td>\(u' + v'\)</td></tr>
+      <tr><td>\(ku\) (\(k\) constante)</td><td>\(ku'\)</td></tr>
+      <tr><td>\(u \cdot v\)</td><td>\(u'v + uv'\)</td></tr>
+      <tr><td>\(\dfrac{1}{v}\)</td><td>\(-\dfrac{v'}{v^2}\)</td></tr>
+      <tr><td>\(\dfrac{u}{v}\)</td><td>\(\dfrac{u'v - uv'}{v^2}\)</td></tr>
+      <tr><td>\(g(ax+b)\)</td><td>\(a \cdot g'(ax+b)\)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Démonstration — Dérivée d'un produit</h3>
+  <div class="card acc" data-label="Preuve">
+    <p>Soit \(p(x)=u(x)\cdot v(x)\). Le taux de variation :</p>
+    <div class="formula acc">\[\frac{u(a+h)v(a+h)-u(a)v(a)}{h}\]</div>
+    <p>On ajoute et soustrait \(u(a+h)v(a)\) au numérateur :</p>
+    <div class="formula acc">\[= \frac{[u(a+h)-u(a)]v(a)}{h} + u(a+h)\cdot\frac{v(a+h)-v(a)}{h}\]</div>
+    <p style="margin:0">Quand \(h\to 0\) : premier terme \(\to u'(a)v(a)\), second terme \(\to u(a)v'(a)\) (car \(u(a+h)\to u(a)\) par continuité). D'où \(p'(a)=u'(a)v(a)+u(a)v'(a)\). \(\blacksquare\)</p>
+  </div>
+
+  <h3>Outil — Calculateur de dérivée</h3>
+  <p>Choisir une famille de fonction et obtenir la dérivée étape par étape :</p>
+  <div class="ctrls" id="op-btns">
+    <button class="btn on" id="op-poly" onclick="setOp('poly')">Polynôme</button>
+    <button class="btn" id="op-prod" onclick="setOp('prod')">Produit</button>
+    <button class="btn" id="op-quot" onclick="setOp('quot')">Quotient</button>
+    <button class="btn" id="op-comp" onclick="setOp('comp')">g(ax+b)</button>
+  </div>
+
+  <div id="op-poly-div">
+    <div class="ctrls">
+      <div class="cg"><label>a₃ =</label><input type="range" id="op-a3" min="-3" max="3" value="0" step="1"><span class="val" id="op-a3-v">0</span></div>
+      <div class="cg"><label>a₂ =</label><input type="range" id="op-a2" min="-5" max="5" value="2" step="1"><span class="val" id="op-a2-v">2</span></div>
+      <div class="cg"><label>a₁ =</label><input type="range" id="op-a1" min="-5" max="5" value="-3" step="1"><span class="val" id="op-a1-v">−3</span></div>
+      <div class="cg"><label>a₀ =</label><input type="range" id="op-a0" min="-8" max="8" value="1" step="1"><span class="val" id="op-a0-v">1</span></div>
+    </div>
+    <div id="poly-res"></div>
+  </div>
+
+  <div id="op-prod-div" style="display:none">
+    <p style="font-size:.9rem;color:var(--mid)">Calcule \((u \cdot v)'\) avec \(u = x^p\) et \(v = x^q\)</p>
+    <div class="ctrls">
+      <div class="cg"><label>p =</label><input type="range" id="op-p" min="1" max="5" value="2" step="1"><span class="val" id="op-p-v">2</span></div>
+      <div class="cg"><label>q =</label><input type="range" id="op-q" min="1" max="5" value="3" step="1"><span class="val" id="op-q-v">3</span></div>
+    </div>
+    <div id="prod-res"></div>
+  </div>
+
+  <div id="op-quot-div" style="display:none">
+    <p style="font-size:.9rem;color:var(--mid)">Calcule \(\left(\dfrac{1}{x^n}\right)'\)</p>
+    <div class="ctrls">
+      <div class="cg"><label>n =</label><input type="range" id="op-n" min="1" max="5" value="2" step="1"><span class="val" id="op-n-v">2</span></div>
+    </div>
+    <div id="quot-res"></div>
+  </div>
+
+  <div id="op-comp-div" style="display:none">
+    <p style="font-size:.9rem;color:var(--mid)">Calcule \((g(ax+b))'\) avec \(g = x^n\)</p>
+    <div class="ctrls">
+      <div class="cg"><label>n =</label><input type="range" id="op-cn" min="2" max="5" value="2" step="1"><span class="val" id="op-cn-v">2</span></div>
+      <div class="cg"><label>a =</label><input type="range" id="op-ca" min="-4" max="4" value="3" step="1"><span class="val" id="op-ca-v">3</span></div>
+      <div class="cg"><label>b =</label><input type="range" id="op-cb" min="-4" max="4" value="-2" step="1"><span class="val" id="op-cb-v">−2</span></div>
+    </div>
+    <div id="comp-res"></div>
+  </div>
+</div>
+
+<!-- ══════════════ 06 — VALEUR ABSOLUE ══════════════ -->
+<div class="section fi" id="valabs">
+  <span class="sec-label">06 — Dérivabilité en 0</span>
+  <h2>La fonction valeur absolue</h2>
+
+  <p>La fonction \(f(x) = |x|\) est définie sur \(\mathbb{R}\) par :</p>
+  <div class="formula">\[|x| = \begin{cases} x & \text{si } x \geq 0 \\ -x & \text{si } x < 0 \end{cases}\]</div>
+
+  <div class="card red" data-label="Théorème — Non dérivabilité en 0">
+    <p>La fonction \(x \mapsto |x|\) n'est <strong>pas dérivable en 0</strong>.</p>
+    <p><strong>Preuve :</strong> On calcule les limites à droite et à gauche du taux de variation :</p>
+    <div class="formula red">\[\lim_{h \to 0^+} \frac{|h| - 0}{h} = \lim_{h \to 0^+} \frac{h}{h} = +1\]</div>
+    <div class="formula red">\[\lim_{h \to 0^-} \frac{|h| - 0}{h} = \lim_{h \to 0^-} \frac{-h}{h} = -1\]</div>
+    <p style="margin:0">Les deux limites sont différentes : le taux de variation n'a pas de limite en 0. Donc \(|x|\) n'est pas dérivable en 0. \(\blacksquare\) On observe un <strong>angle</strong> (ou « coin ») sur la courbe en \(x=0\).</p>
+  </div>
+
+  <div class="cvs-wrap"><canvas id="c-abs" width="540" height="300"></canvas></div>
+
+  <div class="card" data-label="Dérivabilité sur ℝ*">
+    <p style="margin:0">Sur \(]0;+\infty[\), \(|x|=x\) donc \(|x|'=1\). Sur \(]-\infty;0[\), \(|x|=-x\) donc \(|x|'=-1\). En dehors de 0, la dérivée est \(\text{sgn}(x)\) (signe de \(x\)).</p>
+  </div>
+
+  <h3>Même phénomène — \(\sqrt{x}\) non dérivable en 0</h3>
+  <div class="card blue" data-label="Preuve">
+    <div class="formula blue">\[\frac{\sqrt{h} - 0}{h} = \frac{1}{\sqrt{h}} \xrightarrow[h \to 0^+]{} +\infty\]</div>
+    <p style="margin:0">Le taux de variation tend vers \(+\infty\) : la tangente est <strong>verticale</strong> en 0, donc \(\sqrt{x}\) n'est pas dérivable en 0. \(\blacksquare\)</p>
+  </div>
+</div>
+
+<!-- ══════════════ 07 — DÉMONSTRATIONS ══════════════ -->
+<div class="section fi" id="demos">
+  <span class="sec-label">07 — Récapitulatif des démonstrations</span>
+  <h2>Toutes les preuves du chapitre</h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0">
+    <div class="card acc" data-label="✓ Équation tangente">
+      <p style="margin:0;font-size:.9rem">Passage à la limite de l'équation de la sécante : \(y=f(a)+\tau(h)(x-a) \to y=f(a)+f'(a)(x-a)\).</p>
+    </div>
+    <div class="card blue" data-label="✓ (x²)' = 2x">
+      <p style="margin:0;font-size:.9rem">\(\tau(h)=2a+h \to 2a\) quand \(h\to0\).</p>
+    </div>
+    <div class="card blue" data-label="✓ (1/x)' = −1/x²">
+      <p style="margin:0;font-size:.9rem">\(\tau(h)=\frac{-1}{a(a+h)} \to \frac{-1}{a^2}\).</p>
+    </div>
+    <div class="card red" data-label="✓ |x| non dérivable en 0">
+      <p style="margin:0;font-size:.9rem">Limites à gauche et droite : \(-1 \neq +1\).</p>
+    </div>
+    <div class="card red" data-label="✓ √x non dérivable en 0">
+      <p style="margin:0;font-size:.9rem">\(\tau(h)=1/\sqrt{h} \to +\infty\) : tangente verticale.</p>
+    </div>
+    <div class="card acc" data-label="✓ Dérivée d'un produit">
+      <p style="margin:0;font-size:.9rem">\((uv)'=u'v+uv'\) par ajout/soustraction de \(u(a+h)v(a)\).</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 08 — ALGORITHME ══════════════ -->
+<div class="section fi" id="algo">
+  <span class="sec-label">08 — Exemple d'algorithme</span>
+  <h2>Liste des pentes des sécantes</h2>
+
+  <p>Pour une fonction \(f\), un point \(a\) et un pas \(h\), on liste les coefficients directeurs des sécantes pour \(h, 2h, 3h, \ldots\)</p>
+
+  <div class="algo">ENTRÉES : f (fonction), a (point), h (pas initial), n (nombre de sécantes)
+TRAITEMENT :
+  Pour k allant de 1 à n :
+    x_k ← a + k·h
+    taux_k ← (f(x_k) − f(a)) / (k·h)
+    Afficher "h =", k·h, " → taux de variation =", taux_k
+FIN</div>
+
+  <h3>Simulation interactive</h3>
+  <div class="ctrls">
+    <div class="cg"><label>Fonction :</label>
+      <select id="alg-fn" onchange="runAlgo()" style="font-family:var(--mono);font-size:.78rem;padding:5px 10px;border:1.5px solid var(--ink);background:var(--w);cursor:pointer;">
+        <option value="x2">x²</option>
+        <option value="x3">x³</option>
+        <option value="inv">1/x</option>
+        <option value="custom">2x²−3x+1</option>
+      </select>
+    </div>
+    <div class="cg"><label>a =</label><input type="range" id="alg-a" min="-3" max="3" value="1" step=".5"><span class="val" id="alg-a-v">1.0</span></div>
+    <div class="cg"><label>h =</label><input type="range" id="alg-h" min=".05" max="1" value=".5" step=".05"><span class="val" id="alg-h-v">0.50</span></div>
+  </div>
+  <div id="algo-res"></div>
+</div>
+
+<!-- ══════════════ 09 — QCM ══════════════ -->
+<div class="section fi" id="qcm">
+  <span class="sec-label">09 — S'entraîner</span>
+  <h2>QCM interactif</h2>
+  <div class="qcm">
+    <div class="qcm-head">
+      <div class="timer" id="qcm-timer">00:00</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="tPause()" id="t-btn" style="padding:5px 12px;font-size:.65rem;background:transparent;color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.2)">⏸ Pause</button>
+        <button class="btn" onclick="tReset()" style="padding:5px 12px;font-size:.65rem;background:transparent;color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.2)">↺</button>
+      </div>
+      <div class="tgl-row">
+        <label class="tgl"><input type="checkbox" id="t-show" checked onchange="tShowTgl()"><span class="tgl-s"></span></label>
+        <span class="tgl-label">Chrono</span>
+      </div>
+      <div class="score-tag" id="q-score">Score : 0 / 0</div>
+    </div>
+    <div class="qcm-body" id="qcm-body"></div>
+    <div class="qcm-foot">
+      <button class="btn on" onclick="qNext()">Question suivante →</button>
+      <button class="btn" onclick="qShuffle()">↻ Nouveau QCM</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 10 — CONTACT ══════════════ -->
+<div class="section fi" id="contact">
+  <span class="sec-label">10 — Contact &amp; Ressources</span>
+  <h2>Prendre rendez-vous</h2>
+  <div class="link-grid">
+    <a class="link-card" href="https://forms.gle/JEVVRr9GfTMru5mM8" target="_blank" rel="noopener">
+      <div class="lc-icon">📋</div><div class="lc-title">Formulaire</div><div class="lc-sub">Google Forms</div>
+    </a>
+    <a class="link-card" href="https://calendly.com/didaskalosmanthanon/30min" target="_blank" rel="noopener">
+      <div class="lc-icon">🎓</div><div class="lc-title">Élèves — 30 min</div><div class="lc-sub">Calendly</div>
+    </a>
+    <a class="link-card" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" target="_blank" rel="noopener">
+      <div class="lc-icon">👨‍🏫</div><div class="lc-title">Profs &amp; formateurs — 45 min</div><div class="lc-sub">Calendly</div>
+    </a>
+    <a class="link-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener">
+      <div class="lc-icon">👨‍👩‍👧</div><div class="lc-title">Parents — 15 min</div><div class="lc-sub">Calendly</div>
+    </a>
+  </div>
+  <h3>QR Codes</h3>
+  <div class="qr-row">
+    <div class="qr-item"><img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=https://forms.gle/JEVVRr9GfTMru5mM8" alt="QR"><div class="qr-lbl">Formulaire</div></div>
+    <div class="qr-item"><img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=https://calendly.com/didaskalosmanthanon/30min" alt="QR"><div class="qr-lbl">RDV Élèves</div></div>
+    <div class="qr-item"><img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" alt="QR"><div class="qr-lbl">RDV Profs</div></div>
+    <div class="qr-item"><img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" alt="QR"><div class="qr-lbl">RDV Parents</div></div>
+  </div>
+</div>
+
+<footer style="background:var(--ink);color:rgba(255,255,255,.3);text-align:center;padding:22px;font-family:var(--mono);font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;">
+  Dérivation · Première · Programme officiel 2021
+</footer>
+
+<script>
+// ── UTILS ─────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const r4 = n => Math.round(n*10000)/10000;
+const r2 = n => Math.round(n*100)/100;
+
+// ── FUNCTIONS ─────────────────────────────────────────
+const FNS = {
+  x2:   { f: x=>x*x,           fp: x=>2*x,          label:'f(x) = x²',       flabel:"f'(x) = 2x" },
+  x3:   { f: x=>x*x*x,         fp: x=>3*x*x,        label:'f(x) = x³',       flabel:"f'(x) = 3x²" },
+  inv:  { f: x=>1/x,           fp: x=>-1/(x*x),     label:'f(x) = 1/x',      flabel:"f'(x) = −1/x²" },
+  sqrt: { f: x=>Math.sqrt(x),  fp: x=>1/(2*Math.sqrt(x)), label:'f(x) = √x', flabel:"f'(x) = 1/(2√x)" },
+  custom:{ f: x=>2*x*x-3*x+1, fp: x=>4*x-3,         label:'f(x) = 2x²−3x+1', flabel:"f'(x) = 4x−3" },
+  cubic:{ f: x=>x*x*x-3*x,    fp: x=>3*x*x-3,       label:'f(x) = x³−3x',   flabel:"f'(x) = 3x²−3" },
+};
+
+// ── CANVAS SETUP ──────────────────────────────────────
+function setupAxes(ctx, W, H, ox, oy, sc){
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  // light grid
+  ctx.strokeStyle='rgba(0,0,0,.06)'; ctx.lineWidth=.6;
+  for(let x=ox%sc;x<W;x+=sc){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=oy%sc;y<H;y+=sc){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // axes
+  ctx.strokeStyle='rgba(0,0,0,.6)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(W,oy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,H);ctx.stroke();
+  // ticks & labels
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.font='10px "JetBrains Mono"';
+  for(let i=Math.ceil(-ox/sc); i<=Math.floor((W-ox)/sc); i++){
+    if(i===0) continue;
+    const px=ox+i*sc;
+    ctx.beginPath();ctx.moveTo(px,oy-3);ctx.lineTo(px,oy+3);ctx.stroke();
+    ctx.fillText(i,px-4,oy+14);
+  }
+  for(let j=Math.ceil(-(H-oy)/sc); j<=Math.floor(oy/sc); j++){
+    if(j===0) continue;
+    const py=oy-j*sc;
+    ctx.beginPath();ctx.moveTo(ox-3,py);ctx.lineTo(ox+3,py);ctx.stroke();
+    ctx.fillText(j,ox+6,py+4);
+  }
+  ctx.fillStyle='rgba(0,0,0,.5)'; ctx.font='11px "JetBrains Mono"';
+  ctx.fillText('x',W-14,oy-6); ctx.fillText('y',ox+6,12);
+}
+
+function plotFn(ctx, f, W, H, ox, oy, sc, color='#111', lw=2, clip=true){
+  ctx.strokeStyle=color; ctx.lineWidth=lw;
+  ctx.beginPath(); let first=true;
+  for(let px=0;px<W;px++){
+    const xr=(px-ox)/sc, yr=f(xr);
+    if(!isFinite(yr)){first=true;continue;}
+    const py=oy-yr*sc;
+    if(clip&&(py<-60||py>H+60)){first=true;continue;}
+    if(first){ctx.moveTo(px,py);first=false;}else ctx.lineTo(px,py);
+    // discontinuity detection
+    if(px>0){
+      const xrPrev=((px-1)-ox)/sc, yrPrev=f(xrPrev);
+      if(isFinite(yrPrev)&&Math.abs(yr-yrPrev)>30){first=true;}
+    }
+  }
+  ctx.stroke();
+}
+
+function dot(ctx,x,y,r=5,c='#111'){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=c;ctx.fill();}
+function txt(ctx,s,x,y,c='#111',sz=11,bold=false){ctx.fillStyle=c;ctx.font=(bold?'bold ':'')+sz+'px "JetBrains Mono"';ctx.fillText(s,x,y);}
+
+// ── 01 — SÉCANTES ─────────────────────────────────────
+function drawSecante(){
+  const fnKey=$('fn-sel').value;
+  const fn=FNS[fnKey];
+  let a=+$('pt-a').value, h=+$('pt-h').value;
+  $('pt-a-v').textContent=r2(a); $('pt-h-v').textContent=r2(h);
+
+  // avoid x=0 for inv/sqrt
+  if((fnKey==='inv'||fnKey==='sqrt')&&Math.abs(a)<.1) a=.1;
+  if(fnKey==='sqrt'&&a<.1) a=.1;
+
+  const cv=$('c-sec'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,ox=W/2,oy=H/2,sc=50;
+  setupAxes(ctx,W,H,ox,oy,sc);
+
+  // curve
+  plotFn(ctx,fn.f,W,H,ox,oy,sc,'#111',2);
+
+  const fa=fn.f(a), fah=fn.f(a+h);
+  if(!isFinite(fa)||!isFinite(fah)){
+    $('sec-res').innerHTML=`<div class="res red">Valeur non définie pour ce choix de a ou h.</div>`;
+    return;
+  }
+  const tau=Math.abs(h)<1e-9?NaN:(fah-fa)/h;
+
+  // sécante
+  if(isFinite(tau)&&Math.abs(h)>1e-9){
+    ctx.strokeStyle='#005fcc'; ctx.lineWidth=1.5; ctx.setLineDash([6,4]);
+    const secY=x=>fa+tau*(x-a);
+    ctx.beginPath();
+    ctx.moveTo(0,oy-secY(-ox/sc)*sc);
+    ctx.lineTo(W,oy-secY((W-ox)/sc)*sc);
+    ctx.stroke(); ctx.setLineDash([]);
+    // points
+    dot(ctx,ox+a*sc,oy-fa*sc,5,'#111');
+    dot(ctx,ox+(a+h)*sc,oy-fah*sc,5,'#005fcc');
+    txt(ctx,`A(${r2(a)};${r2(fa)})`,ox+a*sc+7,oy-fa*sc-8,'#111',10);
+    txt(ctx,`B(${r2(a+h)};${r2(fah)})`,ox+(a+h)*sc+7,oy-fah*sc-8,'#005fcc',10);
+    // h annotation
+    ctx.strokeStyle='rgba(0,0,0,.3)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(ox+a*sc,oy-fa*sc);ctx.lineTo(ox+(a+h)*sc,oy-fa*sc);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ox+(a+h)*sc,oy-fa*sc);ctx.lineTo(ox+(a+h)*sc,oy-fah*sc);ctx.stroke();
+    ctx.setLineDash([]);
+    txt(ctx,'h',ox+(a+a+h)*sc/2-4,oy-fa*sc+14,'rgba(0,0,0,.4)',9);
+  }
+
+  $('sec-res').innerHTML=`<div class="res">${fn.label} &nbsp;·&nbsp; a = ${r2(a)} &nbsp;·&nbsp; h = ${r2(h)}</div>
+    <div class="res blue">τ(h) = [f(a+h)−f(a)]/h = [${r4(fah)}−${r4(fa)}]/${r2(h)} = <strong>${r4(tau)}</strong></div>
+    <div class="res">Pente de la sécante AB = ${r4(tau)}</div>`;
+  window.MathJax&&MathJax.typesetPromise();
+}
+['pt-a','pt-h'].forEach(id=>$(id).addEventListener('input',drawSecante));
+$('fn-sel').addEventListener('change',drawSecante);
+drawSecante();
+
+// ── 02 — CONVERGENCE ──────────────────────────────────
+function updateConvergence(){
+  const fnKey=$('fn-sel2').value, fn=FNS[fnKey];
+  let a=+$('cv-a').value;
+  $('cv-a-v').textContent=r2(a);
+  if((fnKey==='inv'||fnKey==='sqrt')&&Math.abs(a)<.1) a=.5;
+  const hs=[1,.5,.1,.01,.001,.0001];
+  const fa=fn.f(a);
+  const exact=fn.fp(a);
+  let rows='';
+  hs.forEach(h=>{
+    const fah=fn.f(a+h), tau=isFinite(fah)?(fah-fa)/h:NaN;
+    const err=isFinite(tau)?Math.abs(tau-exact):NaN;
+    rows+=`<tr><td>${h}</td><td>${r4(fah)}</td><td>${isFinite(tau)?r4(tau):'—'}</td><td>${isFinite(err)?r4(err):'—'}</td></tr>`;
+  });
+  $('conv-table').innerHTML=`
+    <p style="font-size:.9rem;color:var(--mid);font-style:italic">${fn.label} &nbsp;·&nbsp; a = ${r2(a)} &nbsp;·&nbsp; f'(a) exact = <strong>${r4(exact)}</strong></p>
+    <table class="dtable">
+      <thead><tr><th>h</th><th>f(a+h)</th><th>Taux de variation</th><th>|Erreur| vs f'(a)</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+['cv-a'].forEach(id=>$(id).addEventListener('input',updateConvergence));
+$('fn-sel2').addEventListener('change',updateConvergence);
+updateConvergence();
+
+// ── 03 — TANGENTE ─────────────────────────────────────
+let showSec=false;
+function toggleSec(){showSec=!showSec;$('show-sec-btn').classList.toggle('on',showSec);$('show-sec-btn').textContent=showSec?'Masquer sécantes':'Afficher sécantes';drawTangente();}
+function drawTangente(){
+  const fnKey=$('fn-tan').value, fn=FNS[fnKey];
+  let a=+$('tan-a').value;
+  $('tan-a-v').textContent=r2(a);
+  if((fnKey==='inv'||fnKey==='sqrt')&&a<.1) a=.1;
+
+  const cv=$('c-tan'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,ox=W/2,oy=H/2,sc=50;
+  setupAxes(ctx,W,H,ox,oy,sc);
+  plotFn(ctx,fn.f,W,H,ox,oy,sc,'#111',2.2);
+
+  const fa=fn.f(a), fpa=fn.fp(a);
+  if(!isFinite(fa)||!isFinite(fpa)){$('tan-res').innerHTML=`<div class="res red">Non défini en ce point.</div>`;return;}
+
+  // tangente
+  ctx.strokeStyle='#b8e000'; ctx.lineWidth=2; ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(0, oy-(fa+fpa*(-ox/sc-a))*sc);
+  ctx.lineTo(W, oy-(fa+fpa*((W-ox)/sc-a))*sc);
+  ctx.stroke();
+
+  // sécantes approchantes
+  if(showSec){
+    const hs=[2,1,.5,.2];
+    hs.forEach((h,i)=>{
+      const fah=fn.f(a+h); if(!isFinite(fah)) return;
+      const tau=(fah-fa)/h;
+      const alpha=0.15+i*0.12;
+      ctx.strokeStyle=`rgba(0,95,204,${alpha})`; ctx.lineWidth=1.2; ctx.setLineDash([4,3]);
+      ctx.beginPath();
+      ctx.moveTo(0,oy-(fa+tau*(-ox/sc-a))*sc);
+      ctx.lineTo(W,oy-(fa+tau*((W-ox)/sc-a))*sc);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
+  dot(ctx,ox+a*sc,oy-fa*sc,6,'#b8e000');
+  // small square for tangent point
+  ctx.strokeStyle='#111'; ctx.lineWidth=1.5;
+  ctx.strokeRect(ox+a*sc-5,oy-fa*sc-5,10,10);
+  txt(ctx,`(${r2(a)} ; ${r4(fa)})`,ox+a*sc+10,oy-fa*sc-8,'#111',10);
+
+  // label tangente
+  const tlx=ox+a*sc+20, tly=oy-fa*sc+20;
+  ctx.fillStyle='rgba(184,224,0,.9)'; ctx.fillRect(tlx-4,tly-13,160,20);
+  txt(ctx,`y = ${r4(fa)} + ${r4(fpa)}(x − ${r2(a)})`,tlx,tly,'#111',10);
+
+  $('tan-res').innerHTML=`
+    <div class="res">a = ${r2(a)} &nbsp;·&nbsp; f(a) = ${r4(fa)} &nbsp;·&nbsp; f'(a) = ${r4(fpa)}</div>
+    <div class="res blue">Équation tangente : y = ${r4(fa)} + ${r4(fpa)}(x − ${r2(a)})</div>
+    <div class="res black">Simplifiée : y = ${r4(fpa)}x + ${r4(fa-fpa*a)}</div>`;
+  window.MathJax&&MathJax.typesetPromise();
+}
+$('tan-a').addEventListener('input',drawTangente);
+$('fn-tan').addEventListener('change',drawTangente);
+drawTangente();
+
+// ── 04 — COURBE + DÉRIVÉE ─────────────────────────────
+function drawDerivee(){
+  const fnKey=$('fn-derv').value, fn=FNS[fnKey];
+  const cv=$('c-derv'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,ox=W/2,oy=H/2,sc=45;
+  setupAxes(ctx,W,H,ox,oy,sc);
+  plotFn(ctx,fn.f,W,H,ox,oy,sc,'#111',2.2);
+  plotFn(ctx,fn.fp,W,H,ox,oy,sc,'#b8e000',2,true);
+
+  // legend
+  ctx.fillStyle='rgba(0,0,0,.8)'; ctx.fillRect(10,10,200,44);
+  ctx.fillStyle='#111'; ctx.fillRect(14,16,18,2);
+  ctx.fillStyle='white'; ctx.font='10px "JetBrains Mono"'; ctx.fillText(fn.label,38,20);
+  ctx.fillStyle='#b8e000'; ctx.fillRect(14,32,18,2);
+  ctx.fillStyle='white'; ctx.fillText(fn.flabel,38,36);
+}
+$('fn-derv').addEventListener('change',drawDerivee);
+drawDerivee();
+
+// ── 06 — VALEUR ABSOLUE ───────────────────────────────
+(function(){
+  const cv=$('c-abs'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,ox=W/2,oy=H/2,sc=50;
+  setupAxes(ctx,W,H,ox,oy,sc);
+  // |x|
+  plotFn(ctx,x=>Math.abs(x),W,H,ox,oy,sc,'#111',2.5);
+  // derivative (dashed, except at 0)
+  ctx.strokeStyle='#e02020'; ctx.lineWidth=1.8; ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(0,oy+sc);ctx.lineTo(ox-2,oy+sc);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox+2,oy-sc);ctx.lineTo(W,oy-sc);ctx.stroke();
+  ctx.setLineDash([]);
+  // point at 0 — open circle
+  ctx.strokeStyle='#e02020'; ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(ox,oy,5,0,2*Math.PI);ctx.stroke();
+  // labels
+  txt(ctx,'|x|',ox+8,oy-80,'#111',12,true);
+  txt(ctx,"signe(x)",ox+40,oy-sc+4,'#e02020',11);
+  txt(ctx,'angle en 0',ox+8,oy-12,'rgba(0,0,0,.4)',9);
+})();
+
+// ── 05 — OPÉRATIONS ───────────────────────────────────
+function setOp(k){
+  ['poly','prod','quot','comp'].forEach(id=>{
+    $('op-'+id+'-div').style.display=id===k?'block':'none';
+    $('op-'+id).classList.toggle('on',id===k);
+  });
+  updateOp();
+}
+function updateOp(){
+  // Poly
+  const a3=+$('op-a3').value,a2=+$('op-a2').value,a1=+$('op-a1').value,a0=+$('op-a0').value;
+  $('op-a3-v').textContent=a3; $('op-a2-v').textContent=a2<0?'−'+Math.abs(a2):a2;
+  $('op-a1-v').textContent=a1<0?'−'+Math.abs(a1):a1; $('op-a0-v').textContent=a0<0?'−'+Math.abs(a0):a0;
+  const fmtT=(c,e)=>{if(c===0)return'';const s=Math.abs(c);const sgn=c<0?'−':'+';const t=e===0?`${s}`:e===1?`${s===1?'':s}x`:`${s===1?'':s}x${e===2?'²':'³'}`;return`${sgn}${t}`;};
+  const terms=[a3?fmtT(a3,3):'',a2?fmtT(a2,2):'',a1?fmtT(a1,1):'',a0?fmtT(a0,0):''].filter(Boolean).join(' ').replace(/^\+/,'');
+  const da3=3*a3, da2=2*a2, da1=a1;
+  const dterms=[da3?fmtT(da3,2):'',da2?fmtT(da2,1):'',da1?fmtT(da1,0):''].filter(Boolean).join(' ').replace(/^\+/,'');
+  $('poly-res').innerHTML=`
+    <div class="res">f(x) = ${terms||'0'}</div>
+    <div class="res blue">f'(x) = ${dterms||'0'}</div>`;
+  // Prod
+  const p=+$('op-p').value,q=+$('op-q').value;
+  $('op-p-v').textContent=p; $('op-q-v').textContent=q;
+  const pq=p+q;
+  $('prod-res').innerHTML=`
+    <div class="res">u = x^${p} → u' = ${p}x^${p-1}</div>
+    <div class="res">v = x^${q} → v' = ${q}x^${q-1}</div>
+    <div class="res blue">(uv)' = u'v+uv' = ${p}x^${p-1}·x^${q} + x^${p}·${q}x^${q-1} = ${p}x^${p+q-1}+${q}x^${p+q-1} = ${p+q}x^${pq-1}</div>
+    <div class="res">Vérification : (x^${pq})' = ${pq}x^${pq-1} ✓</div>`;
+  // Quotient
+  const n=+$('op-n').value;
+  $('op-n-v').textContent=n;
+  $('quot-res').innerHTML=`
+    <div class="res">v = x^${n} → v' = ${n}x^${n-1}</div>
+    <div class="res blue">(1/x^${n})' = −v'/v² = −${n}x^${n-1}/x^${2*n} = −${n}/x^${n+1}</div>
+    <div class="res">Ce qui correspond à (x^{−${n}})' = −${n}x^{−${n+1}} ✓</div>`;
+  // Composition
+  const cn=+$('op-cn').value,ca=+$('op-ca').value,cb=+$('op-cb').value;
+  $('op-cn-v').textContent=cn; $('op-ca-v').textContent=ca<0?'−'+Math.abs(ca):ca; $('op-cb-v').textContent=cb<0?'−'+Math.abs(cb):cb;
+  $('comp-res').innerHTML=`
+    <div class="res">g(t) = t^${cn} → g'(t) = ${cn}t^${cn-1}</div>
+    <div class="res">f(x) = g(${ca}x${cb>=0?'+'+cb:cb}) &nbsp;·&nbsp; f'(x) = ${ca}·g'(${ca}x${cb>=0?'+'+cb:cb})</div>
+    <div class="res blue">f'(x) = ${ca}·${cn}·(${ca}x${cb>=0?'+'+cb:cb})^${cn-1} = ${ca*cn}(${ca}x${cb>=0?'+'+cb:cb})^${cn-1}</div>`;
+  window.MathJax&&MathJax.typesetPromise();
+}
+['op-a3','op-a2','op-a1','op-a0','op-p','op-q','op-n','op-cn','op-ca','op-cb'].forEach(id=>$(id).addEventListener('input',updateOp));
+updateOp();
+
+// ── 08 — ALGORITHME ───────────────────────────────────
+function runAlgo(){
+  const fnKey=$('alg-fn').value, fn=FNS[fnKey];
+  let a=+$('alg-a').value, h=+$('alg-h').value;
+  $('alg-a-v').textContent=r2(a); $('alg-h-v').textContent=r2(h);
+  if((fnKey==='inv'||fnKey==='sqrt')&&Math.abs(a)<.1) a=1;
+  const fa=fn.f(a), exact=fn.fp(a);
+  let rows='';
+  for(let k=1;k<=8;k++){
+    const xk=a+k*h, fxk=fn.f(xk);
+    if(!isFinite(fxk)){rows+=`<tr><td>${k}</td><td>${r4(xk)}</td><td>−</td><td>−</td></tr>`;continue;}
+    const tau=(fxk-fa)/(k*h);
+    const err=Math.abs(tau-exact);
+    rows+=`<tr><td>${k}</td><td>${r4(xk)}</td><td>${r4(tau)}</td><td>${r4(err)}</td></tr>`;
+  }
+  $('algo-res').innerHTML=`
+    <p style="font-size:.9rem;color:var(--mid);font-style:italic">${fn.label} &nbsp;·&nbsp; a = ${r2(a)} &nbsp;·&nbsp; f'(a) = <strong>${r4(exact)}</strong></p>
+    <table class="dtable">
+      <thead><tr><th>k</th><th>a + k·h</th><th>Taux de variation</th><th>|Erreur|</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+['alg-a','alg-h'].forEach(id=>$(id).addEventListener('input',runAlgo));
+$('alg-fn').addEventListener('change',runAlgo);
+runAlgo();
+
+// ── QCM ───────────────────────────────────────────────
+const QCM=[
+  {q:"Quelle est la dérivée de \\(f(x)=3x^2-5x+2\\) ?",
+   opts:["\\(6x-5\\)","\\(3x-5\\)","\\(6x^2-5\\)","\\(x^2-5\\)"],ans:0,
+   expl:"Par linéarité : (3x²)'=6x, (−5x)'=−5, (2)'=0. Donc f'(x)=6x−5."},
+  {q:"Quel est le nombre dérivé de \\(f(x)=x^3\\) en \\(a=2\\) ?",
+   opts:["\\(6\\)","\\(8\\)","\\(12\\)","\\(4\\)"],ans:2,
+   expl:"f'(x)=3x², donc f'(2)=3×4=12."},
+  {q:"Quelle est l'équation de la tangente à \\(f(x)=x^2\\) en \\(x=3\\) ?",
+   opts:["\\(y=6x-9\\)","\\(y=6x+9\\)","\\(y=3x-9\\)","\\(y=6x-3\\)"],ans:0,
+   expl:"f(3)=9, f'(3)=6. Tangente : y=9+6(x−3)=6x−9."},
+  {q:"La fonction \\(f(x)=|x|\\) est-elle dérivable en 0 ?",
+   opts:["Oui, f'(0)=0","Oui, f'(0)=1","Non, les limites gauche et droite diffèrent","Non, elle n'est pas continue"],ans:2,
+   expl:"Limite à droite du taux : +1, à gauche : −1. Elles diffèrent donc f n'est pas dérivable en 0."},
+  {q:"Quelle est la dérivée de \\(f(x)=\\frac{1}{x^3}\\) ?",
+   opts:["\\(\\frac{-3}{x^4}\\)","\\(\\frac{3}{x^4}\\)","\\(\\frac{-1}{3x^2}\\)","\\(\\frac{-3}{x^2}\\)"],ans:0,
+   expl:"f(x)=x^{−3}, donc f'(x)=−3x^{−4}=−3/x⁴."},
+  {q:"Si \\(f(x)=u(x)\\cdot v(x)\\), quelle est la règle de dérivation du produit ?",
+   opts:["\\(u'\\cdot v'\\)","\\(u'v + uv'\\)","\\(u'v - uv'\\)","\\(\\frac{u'}{v'}\\)"],ans:1,
+   expl:"Règle du produit : (uv)'=u'v+uv'. À ne pas confondre avec le produit des dérivées."},
+  {q:"Quelle est la dérivée de \\(f(x)=(3x-2)^4\\) ?",
+   opts:["\\(12(3x-2)^3\\)","\\(4(3x-2)^3\\)","\\(3(3x-2)^3\\)","\\(12x^3\\)"],ans:0,
+   expl:"Règle de la chaîne : f'(x)=a·g'(ax+b)=3×4×(3x−2)³=12(3x−2)³."},
+  {q:"Le taux de variation de \\(f(x)=x^2\\) entre \\(x=1\\) et \\(x=1.5\\) est :",
+   opts:["\\(2.5\\)","\\(1.25\\)","\\(2\\)","\\(3\\)"],ans:0,
+   expl:"τ=(f(1.5)−f(1))/(1.5−1)=(2.25−1)/0.5=1.25/0.5=2.5."},
+  {q:"En quel point la tangente à \\(f(x)=x^2\\) est-elle horizontale ?",
+   opts:["\\(x=0\\)","\\(x=1\\)","\\(x=-1\\)","Il n'y en a pas"],ans:0,
+   expl:"Tangente horizontale ⟺ f'(x)=0 ⟺ 2x=0 ⟺ x=0."},
+  {q:"Quelle est la dérivée de \\(f(x)=\\frac{x^2+1}{x}\\) simplifiée ?",
+   opts:["\\(1-\\frac{1}{x^2}\\)","\\(\\frac{2x-1}{x^2}\\)","\\(2\\)","\\(\\frac{x^2-1}{x^2}\\)"],ans:0,
+   expl:"f(x)=x+1/x, donc f'(x)=1−1/x². On peut aussi appliquer la règle du quotient pour vérifier."},
+];
+
+let qSt={qs:[],cur:0,score:0,answered:0,did:false};
+let tSec=0,tRun=true,tIv=null;
+function qShuffle(){
+  qSt={qs:[...QCM].sort(()=>Math.random()-.5),cur:0,score:0,answered:0,did:false};
+  tSec=0;tDisp();clearInterval(tIv);tRun=true;$('t-btn').textContent='⏸ Pause';
+  tIv=setInterval(()=>{if(tRun){tSec++;tDisp();}},1000);
+  qRender();
+}
+function qRender(){
+  const body=$('qcm-body');
+  if(qSt.cur>=qSt.qs.length){
+    body.innerHTML=`<p class="q-text" style="text-align:center;padding:18px">🎉 Terminé ! Score : <strong>${qSt.score}/${qSt.qs.length}</strong></p>`;
+    clearInterval(tIv);return;
+  }
+  const q=qSt.qs[qSt.cur];qSt.did=false;
+  $('q-score').textContent=`Score : ${qSt.score} / ${qSt.answered}`;
+  body.innerHTML=`<div class="q-num">Question ${qSt.cur+1} / ${qSt.qs.length}</div>
+    <p class="q-text">${q.q}</p>
+    <div class="opts">${q.opts.map((o,i)=>`<button class="opt" id="opt${i}" onclick="qAns(${i})">${o}</button>`).join('')}</div>
+    <div class="feedback" id="qfb"></div>`;
+  window.MathJax&&MathJax.typesetPromise();
+}
+function qAns(i){
+  if(qSt.did)return;qSt.did=true;qSt.answered++;
+  const q=qSt.qs[qSt.cur],ok=i===q.ans;
+  if(ok)qSt.score++;
+  $('opt'+q.ans).classList.add('correct');
+  if(!ok)$('opt'+i).classList.add('wrong');
+  document.querySelectorAll('.opt').forEach(b=>b.classList.add('locked'));
+  $('qfb').textContent=(ok?'✓ Correct ! ':'✗ Incorrect. ')+q.expl;
+  $('q-score').textContent=`Score : ${qSt.score} / ${qSt.answered}`;
+  window.MathJax&&MathJax.typesetPromise();
+}
+function qNext(){qSt.cur++;qRender();}
+function tDisp(){const m=String(Math.floor(tSec/60)).padStart(2,'0'),s=String(tSec%60).padStart(2,'0');$('qcm-timer').textContent=`${m}:${s}`;}
+function tPause(){tRun=!tRun;$('t-btn').textContent=tRun?'⏸ Pause':'▶ Go';}
+function tReset(){tSec=0;tDisp();}
+function tShowTgl(){$('qcm-timer').classList.toggle('hidden',!$('t-show').checked);}
+qShuffle();
+
+// ── FADE IN ───────────────────────────────────────────
+const obs=new IntersectionObserver(e=>e.forEach(el=>{if(el.isIntersecting)el.target.classList.add('vis');}),{threshold:.07});
+document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
